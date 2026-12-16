@@ -1,5 +1,17 @@
 # 에이전트 개발 하네스 템플릿 (README.md)
 
+## JupyterLab과 MLflow 시작
+
+`.env`에 모델 경로를 설정한 뒤 저장소 루트에서 실행한다.
+
+```bash
+./scripts/start-lab.sh
+```
+
+스크립트가 `uv.lock`에 맞춘 환경에서 MLflow를 먼저 시작하고, `MLFLOW_TRACKING_URI`를 Jupyter 커널에 전달한다. [MLflow 대시보드](http://127.0.0.1:5001)에서 실험을 확인할 수 있으며, 기록은 `outputs/mlflow/`에 저장된다. JupyterLab 서버를 종료하면 스크립트가 시작한 MLflow도 함께 종료된다.
+
+`./scripts/start-lab.sh --no-browser`처럼 스크립트 뒤에 JupyterLab 옵션을 전달할 수 있다.
+
 ## 목적
 
 이 템플릿은 에이전트와 여러 턴에 걸쳐 요구사항을 조율하고, 구현과 검증을 통해 동작을 확정하는 프로젝트에 사용한다. 진행 중인 합의와 미결 질문을 작업 기록에 남겨 다음 세션에서 이어가고, 사용자가 정한 시점에 확정 사항을 스펙으로 정리한다.

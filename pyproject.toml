@@ -10,6 +10,7 @@ dev = [
     "ipykernel",
     "ipywidgets>=8.1.9",
     "jupyterlab",
+    "mlflow>=3.18.1",
     "mlx-vlm>=0.8.4",
     "psutil>=7.2.2",
     "transformers[torch]>=5.20,<6",
