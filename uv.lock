@@ -1433,7 +1433,10 @@ wheels = [
 [[package]]
 name = "llm-optimization-lab"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
+dependencies = [
+    { name = "sqlparse" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -1448,6 +1451,7 @@ dev = [
 ]
 
 [package.metadata]
+requires-dist = [{ name = "sqlparse", specifier = ">=0.6.1" }]
 
 [package.metadata.requires-dev]
 dev = [
