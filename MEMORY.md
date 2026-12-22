@@ -28,6 +28,7 @@ Gemma 4의 MLX 4비트 모델에 Spider-KO로 학습한 LoRA를 적용했다. �
 - Hugging Face 모델 폴더와 캐시 경로는 `.env`에 두고, `uv run --locked --env-file .env jupyter lab`으로 JupyterLab에 전달한다. `.env.template`에서 설정 형식을 공유한다.
 - 모델과 데이터 다운로드는 [00번 노트북](notebooks/00_download_assets.ipynb)에 정리한다. 모델은 `HF_MODEL_DIR`에, Spider-KO CSV와 원본 Spider 파일은 저장소의 `data/`에 둔다. `data/`는 Git에서 제외한다.
 - JupyterLab과 로컬 MLflow는 `./scripts/start-lab.sh`로 함께 시작한다. MLflow는 `127.0.0.1:5001`에서 실행하고 기록은 `outputs/mlflow/`에 둔다. JupyterLab 커널에 `MLFLOW_TRACKING_URI`를 전달한다.
+- 자동 작업을 허용한 VS Code에서 신뢰된 저장소 폴더를 열면 [포트 감지 작업](.vscode/tasks.json)이 이미 열린 JupyterLab `8888`과 MLflow `5001`의 주소를 출력한다. `task.allowAutomaticTasks`는 기본 프로필의 애플리케이션 설정이며 허용 범위는 모든 신뢰된 워크스페이스다. [저장소 설정](.vscode/settings.json)은 포워딩 감지·복원을 활성화한다. Ports 탭에서 두 포트를 한 번 수동 등록해 같은 원격 워크스페이스에서 복원할 수도 있다. JupyterLab을 `8888`에 고정할 때는 `./scripts/start-lab.sh --no-browser --port=8888 --port-retries=0`으로 시작한다.
 
 ## 논의한 구현 방향
 
@@ -54,6 +55,7 @@ Gemma 4의 MLX 4비트 모델에 Spider-KO로 학습한 LoRA를 적용했다. �
 
 ## 검증 결과
 
+- `.venv/bin/python -B`로 VS Code 설정과 폴더 열기 작업의 JSON을 확인했다. VS Code 소스에서 자동 작업 허용 값의 애플리케이션 범위를 대조해 저장소 설정에서 제거했다. 앞선 모의 실행에서는 작업이 포트 0개, 1개, 2개에서 해당 주소만 출력했다. `git diff --check`를 통과했다. 실제 원격 창의 Ports 항목 생성은 확인하지 못했다.
 - `.venv/bin/python`과 `tomllib`으로 실행 위치, Python 3.12.15, 버전 고정 및 개발 의존성 선언을 확인했다.
 - `uv --no-cache lock --check --offline`으로 171개 패키지의 락파일을 확인했다. `uv --no-cache sync --locked --offline --dry-run`으로 `.venv`의 148개 설치 패키지를 확인했으며 변경이 필요하지 않았다.
 - JupyterLab에서 커널이 저장소의 `.venv/bin/python`과 Python 3.12.15를 사용하는 것을 확인했다.

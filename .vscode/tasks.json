@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "JupyterLab·MLflow 포트 감지",
+      "type": "process",
+      "command": "/bin/sh",
+      "args": [
+        "-c",
+        "for port in 8888 5001; do if lsof -nP -iTCP:\"$port\" -sTCP:LISTEN -t >/dev/null; then printf 'http://127.0.0.1:%s/\\n' \"$port\"; fi; done"
+      ],
+      "runOptions": {
+        "runOn": "folderOpen"
+      },
+      "presentation": {
+        "reveal": "never"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

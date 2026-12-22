@@ -1,5 +1,7 @@
 {
   "editor.detectIndentation": false,
   "editor.formatOnSave": true,
-  "files.trimTrailingWhitespace": false
+  "files.trimTrailingWhitespace": false,
+  "remote.autoForwardPorts": true,
+  "remote.restoreForwardedPorts": true
 }
