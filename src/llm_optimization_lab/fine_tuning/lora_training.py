@@ -11,7 +11,7 @@ from mlx_vlm.trainer import Trainer, VLMTrainingArgs, prepare_model_for_training
 from mlx_vlm.trainer.vlm.cross_entropy.runtime import collate_vlm_batch, make_task
 from safetensors import safe_open
 
-from .artifacts import sha256_file
+from ..common.artifacts import sha256_file
 
 
 def _iterate_ordered_batches(dataset, batch_size, max_seq_length, *, train=False, pad_to_multiple, pad_token_id, seed=None):

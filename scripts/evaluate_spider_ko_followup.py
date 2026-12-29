@@ -7,9 +7,9 @@ import sqlite3
 import time
 from pathlib import Path
 
-from llm_optimization_lab.artifacts import save_json, sha256_file
-from llm_optimization_lab.spider_cohort import CASES_PER_DB, SEED, build_cohort
-from llm_optimization_lab.sqlite_eval import SQLiteEvaluator, compare_predictions, database_path
+from llm_optimization_lab.common.artifacts import save_json, sha256_file
+from llm_optimization_lab.fine_tuning.spider_cohort import CASES_PER_DB, SEED, build_cohort
+from llm_optimization_lab.fine_tuning.sqlite_eval import SQLiteEvaluator, compare_predictions, database_path
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -56,7 +56,7 @@ def main():
     from mlx_vlm.prompt_utils import apply_chat_template
     from mlx_vlm.utils import load_config
 
-    from llm_optimization_lab.sql_generation import evaluate_prompts
+    from llm_optimization_lab.fine_tuning.sql_generation import evaluate_prompts
 
     eval_dir = ROOT / "outputs" / "spider-ko-eval"
     validation_path = ROOT / "outputs" / "spider-ko-sft" / "validation.jsonl"
