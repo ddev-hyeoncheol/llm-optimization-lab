@@ -10,27 +10,29 @@ Gemma 4의 MLX 4비트 모델에 Spider-KO로 학습한 LoRA를 적용했다. �
 
 기존 98문항과 겹치지 않는 중간 검증 104문항에서 4비트 원본과 학습률 5e-5의 A-200을 비교했다.
 
-[10번 노트북](notebooks/10_compare_spider_ko_training_data.ipynb)에 기존 200문항의 37개 교체안과 새 A-200 평가 흐름을 추가했다.
+[10번 노트북](notebooks/fine-tuning/10_compare_spider_ko_training_data.ipynb)에 기존 200문항의 37개 교체안과 새 A-200 평가 흐름을 추가했다.
 
 기존 98·104문항과 정답 SQL이 겹치지 않는 108문항을 고정해, 저장한 4비트 원본과 두 A-200을 비교했다.
 
-[11번 노트북](notebooks/11_compare_spider_ko_schema_pairs.ipynb)에 같은 DB 안에서 직접 조회와 참조 테이블 조회를 짝지은 10문항 교체안과 108문항 평가 흐름을 추가했다.
+[11번 노트북](notebooks/fine-tuning/11_compare_spider_ko_schema_pairs.ipynb)에 같은 DB 안에서 직접 조회와 참조 테이블 조회를 짝지은 10문항 교체안과 108문항 평가 흐름을 추가했다.
 
-[12번 노트북](notebooks/12_compare_spider_ko_training_scale.ipynb)은 11번의 실제 처리 순서 200문항에 새 200문항을 이어 붙여, 연속 학습의 A-200과 A-400을 비교한다.
+[12번 노트북](notebooks/fine-tuning/12_compare_spider_ko_training_scale.ipynb)은 11번의 실제 처리 순서 200문항에 새 200문항을 이어 붙여, 연속 학습의 A-200과 A-400을 비교한다.
 
-[13번 노트북](notebooks/13_compare_spider_ko_repeated_training.ipynb)은 11번의 200문항을 같은 순서로 두 번 처리한 뒤, 같은 100회 업데이트의 12번 A-400과 비교한다.
+[13번 노트북](notebooks/fine-tuning/13_compare_spider_ko_repeated_training.ipynb)은 11번의 200문항을 같은 순서로 두 번 처리한 뒤, 같은 100회 업데이트의 12번 A-400과 비교한다.
 
-[14번 노트북](notebooks/14_compare_spider_ko_targeted_replacements.ipynb)은 08번의 200문항에서 최빈 그룹 조회와 테이블·열 선택을 보강하는 8문항을 교체한다. 준비·학습·평가를 셀별로 실행한다.
+[14번 노트북](notebooks/fine-tuning/14_compare_spider_ko_targeted_replacements.ipynb)은 08번의 200문항에서 최빈 그룹 조회와 테이블·열 선택을 보강하는 8문항을 교체한다. 준비·학습·평가를 셀별로 실행한다.
 
-[15번 노트북](notebooks/15_compare_spider_ko_targeted_training_scale.ipynb)은 14번의 순서로 첫 200문항을 처리하고, 열 소속 50개·다단계 집계 40개·일반 SQL 110개를 이어서 학습한다.
+[15번 노트북](notebooks/fine-tuning/15_compare_spider_ko_targeted_training_scale.ipynb)은 14번의 순서로 첫 200문항을 처리하고, 열 소속 50개·다단계 집계 40개·일반 SQL 110개를 이어서 학습한다.
 
 ## 현재 합의와 수용 기준
+
+- 파인튜닝은 잠시 보류한다. 00~15번은 `notebooks/fine-tuning/`에서 유지하고 반복 레이어 연구는 `notebooks/looped-transformer/`로 분리한다. 빈 디렉토리는 Git에 기록되지 않는다.
 
 - 이미 설치된 Python 3.12를 사용하고 패키지는 저장소의 `.venv`에 설치한다.
 - `uv sync --locked`로 의존성을 재현하고, `uv run --locked jupyter lab`으로 JupyterLab을 실행한다.
 - 노트북의 Python 커널은 이 저장소의 `.venv`에서 Python 3.12로 실행된다.
 - Hugging Face 모델 폴더와 캐시 경로는 `.env`에 두고, `uv run --locked --env-file .env jupyter lab`으로 JupyterLab에 전달한다. `.env.template`에서 설정 형식을 공유한다.
-- 모델과 데이터 다운로드는 [00번 노트북](notebooks/00_download_assets.ipynb)에 정리한다. 모델은 `HF_MODEL_DIR`에, Spider-KO CSV와 원본 Spider 파일은 저장소의 `data/`에 둔다. `data/`는 Git에서 제외한다.
+- 모델과 데이터 다운로드는 [00번 노트북](notebooks/fine-tuning/00_download_assets.ipynb)에 정리한다. 모델은 `HF_MODEL_DIR`에, Spider-KO CSV와 원본 Spider 파일은 저장소의 `data/`에 둔다. `data/`는 Git에서 제외한다.
 - JupyterLab과 로컬 MLflow는 `./scripts/start-lab.sh`로 함께 시작한다. MLflow는 `127.0.0.1:5001`에서 실행하고 기록은 `outputs/mlflow/`에 둔다. JupyterLab 커널에 `MLFLOW_TRACKING_URI`를 전달한다.
 - 자동 작업을 허용한 VS Code에서 신뢰된 저장소 폴더를 열면 [포트 감지 작업](.vscode/tasks.json)이 이미 열린 JupyterLab `8888`과 MLflow `5001`의 주소를 출력한다. `task.allowAutomaticTasks`는 기본 프로필의 애플리케이션 설정이며 허용 범위는 모든 신뢰된 워크스페이스다. [저장소 설정](.vscode/settings.json)은 포워딩 감지·복원을 활성화한다. Ports 탭에서 두 포트를 한 번 수동 등록해 같은 원격 워크스페이스에서 복원할 수도 있다. JupyterLab을 `8888`에 고정할 때는 `./scripts/start-lab.sh --no-browser --port=8888 --port-retries=0`으로 시작한다.
 
@@ -39,11 +41,11 @@ Gemma 4의 MLX 4비트 모델에 Spider-KO로 학습한 LoRA를 적용했다. �
 - Spider-KO의 한국어 질문과 원본 Spider의 SQLite DB, 스키마, 정답 SQL을 사용한다. 공식 Train 안에서 DB 단위로 학습과 중간 검증을 나누고 공식 Dev는 최종 평가에 사용한다. Spider 원본과 한국어 번역본은 같은 문항으로 취급한다.
 - 동일한 입력과 MLX 실행 조건에서 BF16 원본, 4비트 원본, 4비트 원본에 SQL LoRA를 붙인 모델을 비교한다. 주 지표는 실행 정확도이고 정상 실행률을 함께 기록한다.
 - 기존 MLX 4비트 affine 가중치는 고정하고, 질문과 스키마를 받아 정답 SQL을 생성하는 LoRA 어댑터를 학습한다. Completion-only loss가 정답 SQL의 첫 토큰부터 포함하는지 먼저 검증한다.
-- [05번 노트북](notebooks/05_check_sql_loss_mask.ipynb)에서는 완성된 대화에서 정답 SQL의 첫 토큰 위치를 찾아 loss 마스크를 보정한다. 학습에 적용할 때는 전처리하는 각 문항에서 SQL이 길이 제한에 잘리지 않는지 확인한다.
+- [05번 노트북](notebooks/fine-tuning/05_check_sql_loss_mask.ipynb)에서는 완성된 대화에서 정답 SQL의 첫 토큰 위치를 찾아 loss 마스크를 보정한다. 학습에 적용할 때는 전처리하는 각 문항에서 SQL이 길이 제한에 잘리지 않는지 확인한다.
 - 모델 가중치와 실행별 LoRA 체크포인트는 외장 SSD에 보관한다. 실험 설정과 평가 결과는 저장소의 `outputs/`에 기록한다.
 - 설정 A는 rank 8, alpha 16으로 `q_proj`와 `v_proj`에 적용한다. 같은 학습 문항 200개와 순서를 사용해 학습률 `1e-4`와 `5e-5`를 비교하고 두 실험 모두 100·200문항 시점의 어댑터를 저장한다.
-- 학습률, 추론 강도, 체크포인트별 검증 loss 비교는 [09번 노트북](notebooks/09_compare_spider_ko_learning_rate.ipynb)에 모은다. 두 A-100의 실행 점수를 추가로 측정하고, 기준선과 두 A-200의 점수는 같은 98문항의 MLflow 기록을 재사용한다. 검증 loss는 같은 SQL 마스크로 다섯 모델에서 계산한다.
-- [공통 패키지](src/llm_optimization_lab/)는 JSON 저장과 파일 해시, SQLite 채점, SQL 생성, SQL 마스크 전처리, 설정 A 학습과 체크포인트 검사를 담는다. 09번은 공통 함수를 직접 import하고 학습·검증 전처리에 최대 길이를 각각 전달한다.
+- 학습률, 추론 강도, 체크포인트별 검증 loss 비교는 [09번 노트북](notebooks/fine-tuning/09_compare_spider_ko_learning_rate.ipynb)에 모은다. 두 A-100의 실행 점수를 추가로 측정하고, 기준선과 두 A-200의 점수는 같은 98문항의 MLflow 기록을 재사용한다. 검증 loss는 같은 SQL 마스크로 다섯 모델에서 계산한다.
+- [common](src/llm_optimization_lab/common/)은 경로, JSON 저장과 파일 해시를 담당한다. [fine_tuning](src/llm_optimization_lab/fine_tuning/)은 SQLite 채점, SQL 생성, SQL 마스크 전처리, 설정 A 학습과 체크포인트 검사를 담는다. 09번은 학습·검증 전처리에 최대 길이를 각각 전달한다. [looped_transformer](src/llm_optimization_lab/looped_transformer/)는 파인튜닝 코드와 독립된 패키지로 시작한다. 가상환경은 기존 .venv를 공유한다.
 - 10번은 확인한 다중 JOIN 17문항과 테이블·열 선택 20문항을 고정한다. 기존 200문항의 DB별·길이 구간별 문항 수를 유지하고, 설정 A와 학습률 5e-5에서 50회 업데이트한다. 같은 104문항에서 새 A-200만 생성·채점하며 원본과 기존 A-200의 SQL과 점수는 MLflow 기록과 대조한 저장 결과를 사용한다.
 - 11번은 10번의 학습 문항 190개를 유지하고 10개를 같은 DB·길이 구간·JOIN 횟수의 문항으로 바꾼다. 교체 전후 JOIN 없음 88개, JOIN 1회 73개, JOIN 2회 이상 39개로 JOIN 포함 비중은 56%다. 설정 A, 학습률 5e-5, 200문항과 50회 업데이트를 유지한다. 학습 입력 순서와 길이로 정해지는 실제 처리 순서를 모두 기록한다.
 - 11번의 같은 108문항 비교에서 10번 A-200의 저장 응답을 재사용하고 새 A-200의 응답만 생성한다. 기존 채점과 열 순서 무시 채점의 실행 정확도·정상 실행률, 없는 열 참조 건수, 문항별 SQL과 정오답 전환을 새 평가 실행에 기록한다. 열 순서 무시 채점은 열 개수와 중복 행을 확인하고 전체 결과에 공통 열 재배치를 허용한다. 정답에 최상위 ORDER BY가 있으면 행 순서도 확인한다.
@@ -63,6 +65,10 @@ Gemma 4의 MLX 4비트 모델에 Spider-KO로 학습한 LoRA를 적용했다. �
 
 ## 검증 결과
 
+- 패키지 분리 후 .venv Python으로 16개 노트북의 형식, 코드 컴파일, 저장 출력 보존, 경로와 링크를 확인했다. 공통 및 반복 구조 패키지를 불러올 때 fine_tuning이 로드되지 않았다. Metal 접근이 가능한 환경에서 노트북의 프로젝트 import 12종이 통과했고, 평가 스크립트의 --help도 확인했다.
+
+- 노트북 이동 후 저장소의 Python으로 16개 파일의 nbformat 검증과 코드 셀 컴파일, HEAD 대비 저장 출력 보존 및 노트북 링크를 확인했다. 루트와 notebooks, 두 연구 폴더에서 find_repo_root()가 같은 경로를 반환했다. 학습과 추론은 재실행하지 않았다.
+
 - `.venv/bin/python -B`로 VS Code 설정과 폴더 열기 작업의 JSON을 확인했다. VS Code 소스에서 자동 작업 허용 값의 애플리케이션 범위를 대조해 저장소 설정에서 제거했다. 앞선 모의 실행에서는 작업이 포트 0개, 1개, 2개에서 해당 주소만 출력했다. `git diff --check`를 통과했다. 실제 원격 창의 Ports 항목 생성은 확인하지 못했다.
 - `.venv/bin/python`과 `tomllib`으로 실행 위치, Python 3.12.15, 버전 고정 및 개발 의존성 선언을 확인했다.
 - `uv --no-cache lock --check --offline`으로 171개 패키지의 락파일을 확인했다. `uv --no-cache sync --locked --offline --dry-run`으로 `.venv`의 148개 설치 패키지를 확인했으며 변경이 필요하지 않았다.
@@ -77,9 +83,9 @@ Gemma 4의 MLX 4비트 모델에 Spider-KO로 학습한 LoRA를 적용했다. �
 - `nbformat.validate`와 `ast.parse`로 00~04번 노트북의 구조와 코드 구문을 확인하고 저장된 출력이 작업 전과 같은지 대조했다. 실제 Spider-KO CSV에서 재생성한 학습 6,291문항과 중간 검증 709문항의 JSONL이 기존 파일과 바이트 단위로 일치했다. 빈 CSV, 필수 열 누락, 공식 Dev DB 중복, 양자화 설정 불일치, 이어쓰기 위치 범위 오류가 명확히 보고되는 것을 확인했다.
 - 05번 노트북의 저장된 출력에서 첫 문항의 보정 전 정답 SQL이 7/11토큰, 보정 후 `SELECT`부터 11/11토큰 포함된 것을 확인했다. SQL 앞에서 loss에 포함된 토큰은 0개였다.
 - 로컬 Gemma 4 토크나이저로 시드 42로 고른 학습 문항 200개를 분석했다. 전체 대화 길이 중앙값은 274.5토큰, 최댓값은 1,315토큰이었다. 1,024토큰을 넘는 문항은 3개였다.
-- [06번 파일럿](notebooks/06_train_spider_ko_lora_pilot.ipynb)의 저장된 출력에서 학습 12문항과 검증 3문항의 SQL 마스크, GPU 업데이트 3회, 어댑터 갱신과 재로드를 확인했다. 학습은 21.02초였고 GPU 최대 메모리는 17.08 GiB였다.
-- [07번 실행 평가](notebooks/07_evaluate_spider_ko_sql.ipynb)의 28문항에서 4비트 기준선은 23문항, A-100은 15문항, A-200은 20문항을 맞혔다. 학습과 동일한 프롬프트를 적용하자 기준선은 23→22, A-200은 20→19문항을 맞혔다.
-- [08번 연속 학습](notebooks/08_train_spider_ko_lora_a.ipynb)과 [09번 학습률 비교](notebooks/09_compare_spider_ko_learning_rate.ipynb)에서 같은 순서의 200문항을 사용했다. 두 실행은 업데이트 25회와 50회에 체크포인트를 남겼다. `safetensors.safe_open`으로 파일럿과 네 체크포인트에 각각 176개 어댑터 텐서가 있는지 확인하고, 네 체크포인트의 SHA-256을 MLflow 기록과 대조했다.
+- [06번 파일럿](notebooks/fine-tuning/06_train_spider_ko_lora_pilot.ipynb)의 저장된 출력에서 학습 12문항과 검증 3문항의 SQL 마스크, GPU 업데이트 3회, 어댑터 갱신과 재로드를 확인했다. 학습은 21.02초였고 GPU 최대 메모리는 17.08 GiB였다.
+- [07번 실행 평가](notebooks/fine-tuning/07_evaluate_spider_ko_sql.ipynb)의 28문항에서 4비트 기준선은 23문항, A-100은 15문항, A-200은 20문항을 맞혔다. 학습과 동일한 프롬프트를 적용하자 기준선은 23→22, A-200은 20→19문항을 맞혔다.
+- [08번 연속 학습](notebooks/fine-tuning/08_train_spider_ko_lora_a.ipynb)과 [09번 학습률 비교](notebooks/fine-tuning/09_compare_spider_ko_learning_rate.ipynb)에서 같은 순서의 200문항을 사용했다. 두 실행은 업데이트 25회와 50회에 체크포인트를 남겼다. `safetensors.safe_open`으로 파일럿과 네 체크포인트에 각각 176개 어댑터 텐서가 있는지 확인하고, 네 체크포인트의 SHA-256을 MLflow 기록과 대조했다.
 - 14개 DB에서 뽑은 같은 98문항의 결과다. 검증 loss에는 SQL 2,716토큰과 종료 196토큰이 포함됐다. 마스크 길이 최댓값은 1,922토큰이었다.
 
   | 모델 | 정답 | 정상 실행 | 검증 loss |
