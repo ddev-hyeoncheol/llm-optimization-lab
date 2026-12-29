@@ -26,6 +26,8 @@ Gemma 4의 MLX 4비트 모델에 Spider-KO로 학습한 LoRA를 적용했다. �
 
 ## 현재 합의와 수용 기준
 
+- 다운로드 모델은 `HF_MODEL_DIR`에 두고 직접 만든 모델과 어댑터는 `GENERATED_MODEL_DIR`의 `quantized/`, `adapters/`로 분리한다. 기존 MLflow와 체크포인트 인덱스의 절대 경로를 위해 HF_MODEL_DIR 아래의 기존 4비트 모델 및 adapters 심볼릭 링크를 유지한다.
+
 - 파인튜닝은 잠시 보류한다. 00~15번은 `notebooks/fine-tuning/`에서 유지하고 반복 레이어 연구는 `notebooks/looped-transformer/`로 분리한다. 빈 디렉토리는 Git에 기록되지 않는다.
 
 - 이미 설치된 Python 3.12를 사용하고 패키지는 저장소의 `.venv`에 설치한다.
@@ -64,6 +66,8 @@ Gemma 4의 MLX 4비트 모델에 Spider-KO로 학습한 LoRA를 적용했다. �
 - 설정 B는 Attention과 FFN의 기본 텍스트 선형 레이어를 적용 대상으로 하는 후속 비교 후보다. 적용 범위를 넓히는 실험의 우선순위는 설정 A의 문항별 검토 이후에 정한다.
 
 ## 검증 결과
+
+- SSD 이동 전후 양자화 모델 31개 파일과 어댑터 40개 파일의 SHA-256이 일치했다. MLflow DB와 JSON 기록에서 확인한 기존 경로 29개가 유효했고 어댑터 폴더 9개가 학습 실행 ID와 일치했다. 학습 및 추론은 실행하지 않았다.
 
 - 패키지 분리 후 .venv Python으로 16개 노트북의 형식, 코드 컴파일, 저장 출력 보존, 경로와 링크를 확인했다. 공통 및 반복 구조 패키지를 불러올 때 fine_tuning이 로드되지 않았다. Metal 접근이 가능한 환경에서 노트북의 프로젝트 import 12종이 통과했고, 평가 스크립트의 --help도 확인했다.
 
