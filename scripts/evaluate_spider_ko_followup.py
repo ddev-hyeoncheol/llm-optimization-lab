@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 from llm_optimization_lab.common.artifacts import save_json, sha256_file
+from llm_optimization_lab.common.paths import generated_model_root
 from llm_optimization_lab.fine_tuning.spider_cohort import CASES_PER_DB, SEED, build_cohort
 from llm_optimization_lab.fine_tuning.sqlite_eval import SQLiteEvaluator, compare_predictions, database_path
 
@@ -91,7 +92,7 @@ def main():
         })
     if len(model_names) != 1:
         raise ValueError("같은 원본 모델로 학습한 체크포인트를 지정하세요.")
-    model_dir = Path(os.environ["HF_MODEL_DIR"]) / next(iter(model_names))
+    model_dir = generated_model_root() / "quantized" / next(iter(model_names))
     if not mx.metal.is_available():
         raise RuntimeError("이 환경에서 Mac GPU를 사용할 수 없습니다.")
     mx.set_default_device(mx.gpu)
