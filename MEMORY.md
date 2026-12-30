@@ -2,7 +2,7 @@
 
 ## 현재 작업
 
-Looped Transformer 연구를 준비한다. 첫 실험의 범위와 평가 기준은 아직 정하지 않았다.
+Granite 4.2 3B의 구조 분석과 양자화를 마쳤다.
 
 ## 연구별 기록
 
@@ -10,7 +10,7 @@ Looped Transformer 연구를 준비한다. 첫 실험의 범위와 평가 기준
 
 | 연구 | 상태 | 참조 문서 |
 | --- | --- | --- |
-| Looped Transformer | 준비 | [연구 준비와 재개 지점](docs/experiments/looped-transformer.md) |
+| Looped Transformer | 진행 중 | [연구 준비와 재개 지점](docs/experiments/looped-transformer.md) |
 | Fine-tuning | 보류 | [00~15번 실험 조건, 결과와 미결 질문](docs/experiments/fine-tuning.md) |
 
 ## 공통 환경과 실행
