@@ -46,6 +46,19 @@ def _sample(scores, temperature, top_p):
     return order[mx.random.categorical(mx.where(keep, ranked, -float("inf")))]
 
 
+def _set_block_path(model, block_path):
+    """새로 로드한 Granite에 1부터 시작하는 실행 경로를 적용한다."""
+    net = model.language_model.model
+    original = list(net.layers)
+    if len(original) != 40 or set(block_path) != set(range(1, 41)):
+        raise ValueError("Granite 40개 블록의 실행 경로를 확인하세요.")
+    # 동일한 블록 객체를 재사용한다. make_cache는 블록 번호가 아닌 실행 위치별로 캐시를 만든다.
+    net.layers = [original[i - 1] for i in block_path]
+    cache = model.make_cache()
+    if len(cache) != len(block_path) or len({id(slot) for slot in cache}) != len(block_path):
+        raise RuntimeError("실행 위치별로 독립적인 KV 캐시가 필요합니다.")
+
+
 def _generate(model, tokenizer, ids, limit, temperature, top_p):
     import mlx.core as mx
 
@@ -103,7 +116,8 @@ def _evaluate(model, tokenizer, inputs, cases, limits, repeats, directory, *, th
                         raise ValueError(f"저장된 문항 순서가 다릅니다. {path}")
                     rows.append(row)
                     continue
-                mx.random.seed(seed + (repeat - 1) * len(subset) + index)
+                generation_seed = seed + (repeat - 1) * len(subset) + index
+                mx.random.seed(generation_seed)
                 prediction = _generate(model, tokenizer, inputs[case["id"]], limits[dataset], temperature, top_p)
                 ids = prediction["token_ids"]
                 # 시작 태그는 프롬프트에 있으므로 생성된 종료 태그 앞까지만 센다.
@@ -119,6 +133,7 @@ def _evaluate(model, tokenizer, inputs, cases, limits, repeats, directory, *, th
                 answer, correct = grade(case, tokenizer.decode(final_ids, skip_special_tokens=True))
                 row = {
                     "id": case["id"], "gold": case["gold"], "answer": answer, "correct": correct,
+                    "generation_seed": generation_seed, "input_token_ids": inputs[case["id"]],
                     "thinking_tokens": n, "seconds": prediction["ttft_ms"] / 1000 + prediction["decode_seconds"],
                     **prediction,
                 }
@@ -141,6 +156,7 @@ def _evaluate(model, tokenizer, inputs, cases, limits, repeats, directory, *, th
         stats = {k: mean(v[k] for v in values) for k in values[0]}
         stats["peak_gib"] = max(v["peak_gib"] for v in values)
         stats["elapsed_seconds"] = mean(times[dataset])
+        stats["mean_seconds"] = stats["elapsed_seconds"] / len(rounds[0])
         if len(rounds) > 1:
             stats.update(reproducibility(rounds))
         summary[dataset] = stats
@@ -151,6 +167,7 @@ def _evaluate(model, tokenizer, inputs, cases, limits, repeats, directory, *, th
 def run_baseline(
     label, model_dir, *, manifest_path, tokenizer, inputs, limits, repeats, comparison_id,
     thinking=False, temperature=0.0, top_p=1.0, low_effort=False, resume=False,
+    condition=None, block_path=None,
 ):
     """한 모델의 반복 평가를 실행한다. MLflow 실행 ID별로 원문과 채점 결과를 보관한다."""
     import mlx.core as mx
@@ -190,6 +207,11 @@ def run_baseline(
         "mlx": version("mlx"), "mlx_vlm": version("mlx-vlm"), "transformers": version("transformers"),
         "mode": mode, "low_effort": low_effort,
     }
+    if (condition is None) != (block_path is None):
+        raise ValueError("반복 조건과 블록 경로를 함께 지정하세요.")
+    if block_path is not None:
+        params.update(condition=condition, depth=len(block_path), block_path=json.dumps(block_path),
+                      method="free_generation", cache_policy="per_execution_position")
     # 실행 조건과 실제 입력이 모두 일치할 때만 같은 MLflow 실행을 이어간다.
     key = hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()
     state = manifest_path.parent / "resume" / f"{key}.json"
@@ -197,6 +219,8 @@ def run_baseline(
     if "summary" in previous:
         return previous
     name = f"02-{label}-{mode}-{comparison_id}"
+    if block_path is not None:
+        name = f"05-{label}-{mode}-{condition}-{comparison_id}"
     with mlflow.start_run(run_id=previous.get("run_id"), run_name=name) as run:
         run_id = run.info.run_id
         directory = manifest_path.parent / run_id
@@ -207,6 +231,9 @@ def run_baseline(
         mlflow.log_artifact(str(manifest_path))
         model = load_model(model_dir, lazy=False)
         try:
+            if block_path is not None:
+                model.eval()
+                _set_block_path(model, block_path)
             # 최초 커널 준비 비용을 측정에서 제외한다.
             _generate(model, tokenizer, tokenizer.encode("Hello", add_special_tokens=False), 2, temperature, top_p)
             summary = _evaluate(
