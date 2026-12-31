@@ -4,6 +4,8 @@
 
 ## 재개 지점
 
+02번 20문항 결과는 OFF 3개(504.34초), Low-effort 12개(258.61초), ON 12개(4,155.28초) 정답이다. ON은 4문항에서 토큰 상한에 도달했다.
+
 [02번 추론 기준선](../../notebooks/looped-transformer/02_inference_baseline.ipynb)은 MMLU-Pro test만 사용한다. 기존 앞 20문항에 BF16 OFF·Low-effort·ON을 한 번씩 적용한다. 시드 42, temperature 1.0, top_p 0.95, 최대 8,192토큰을 유지한다. 완료 문항별로 MLflow 실행 ID 폴더에 원문과 토큰 ID를 저장한다. 같은 비교 ID와 조건에서 재개한다. 8~9번 셀에서 정확도·생성 시간·추론 토큰 수를 확인한 뒤 확대를 판단한다.
 
 이전 100문항 실험은 BF16 두 문항을 복구한 뒤 중단했다. `outputs/looped-transformer/baseline/`에 `recovered_thinking.json`과 `02_before_thinking_modes.ipynb`를 보존했다. 당시 설정은 시드 42의 기존 100문항을 세 정밀도에서 각각 한 번 평가한다. Thinking ON, temperature 1.0, top_p 0.95, 최대 8,192토큰으로 문항별 시드를 맞춘다. `</think>` 뒤 최종 답만 채점하며 로드와 워밍업을 제외한 소요 시간과 정확도를 MLflow에서 비교한 후 확대 여부를 결정한다.
