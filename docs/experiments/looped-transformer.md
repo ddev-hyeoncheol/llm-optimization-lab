@@ -4,6 +4,12 @@
 
 ## 재개 지점
 
+03번 v2 두 실행의 2,400행과 그래프가 일치했다. 추론 중 24~28번은 16~20번보다 20문항 모두 입력 노름과 절대 변화량이 크고 상대 변화량은 작았다.
+
+03번 첫 측정(MLflow `62e75c44d9e6400e877a8b4eb9d0cd46`)에서 추론 중 16~20번 구간의 상대 L2 중앙값은 0.29863, 24~28번은 0.25329였다. 20문항 모두 앞 구간이 더 컸다. 후속 측정은 같은 입력으로 토큰별 절대 L2, 출력/입력 노름 비율, 입력과 변화 벡터의 코사인을 계산한 후 집계한다. 기존 결과는 보존하고 새 결과는 실행 폴더 아래 `delta_metrics/`에 저장한다. 1~3번 변수 유지 시 4번부터, 새 커널은 1번부터 실행한다.
+
+[03번 활성값 분석](../../notebooks/looped-transformer/03_layer_activations.ipynb)은 02번 Low-effort 실행 `cfa7cbf7e47f4e6da4d7d9c6d6582620`의 토큰을 고정한다. 문항별로 프롬프트 끝·추론 중·답 직전의 40개 블록 입출력을 관찰한다. 11~30번 중 추론 위치의 상대 L2 변화가 큰 5개 연속 블록과 겹치지 않는 작은 5개 구간을 대조한다. 위치와 폭은 탐색용 선택이다. 후보의 효과는 이후 같은 깊이로 한 번 더 실행하고 실제 생성 결과를 비교해야 판단할 수 있다.
+
 02번 20문항 결과는 OFF 3개(504.34초), Low-effort 12개(258.61초), ON 12개(4,155.28초) 정답이다. ON은 4문항에서 토큰 상한에 도달했다.
 
 [02번 추론 기준선](../../notebooks/looped-transformer/02_inference_baseline.ipynb)은 MMLU-Pro test만 사용한다. 기존 앞 20문항에 BF16 OFF·Low-effort·ON을 한 번씩 적용한다. 시드 42, temperature 1.0, top_p 0.95, 최대 8,192토큰을 유지한다. 완료 문항별로 MLflow 실행 ID 폴더에 원문과 토큰 ID를 저장한다. 같은 비교 ID와 조건에서 재개한다. 8~9번 셀에서 정확도·생성 시간·추론 토큰 수를 확인한 뒤 확대를 판단한다.
@@ -19,6 +25,12 @@
 [00번 모델 구조 분석](../../notebooks/looped-transformer/00_model_architecture.ipynb)을 완료했다. [01번 양자화](../../notebooks/looped-transformer/01_quantization.ipynb)는 사용자가 셀별로 실행한다. 3·4번에서 각각 Granite 4.2 3B BF16 원본을 MLX affine RTN(그룹 64)으로 변환해 `GENERATED_MODEL_DIR/quantized/`에 저장한다. 5~7번은 실제 파일 크기와 블록별 7개 투영 행렬의 상대 L2 복원 오차를 비교한다.
 
 ## 검증 결과
+
+- 03번 재실행 `5b00382ab48e4d6590c29ef7ec3cb48c`은 이전 3개 지표 버전이었다. 6개 지표 버전을 복원하고 제목에 `v2 (6개 지표)`를 표시했다. 수정 전후 사본은 `outputs/looped-transformer/activations/`의 `03_before_delta_restore.ipynb`와 `03_delta_metrics_v2.ipynb`다. 아래 모의 검증을 다시 통과했다. 별도 GPU 재생은 완료됐고 복원한 노트북 자체의 새 출력은 사용자 실행을 기다린다.
+
+- 03번 확장 후 `HF_HUB_OFFLINE=1 MPLBACKEND=Agg MLFLOW_ENABLE_TELEMETRY=false .venv/bin/python -B`로 입력 20건, 추론 토큰 5,193개와 예제 벡터 4개의 지표를 확인했다. 모의 블록으로 2,400행, 그래프 6개, 후보 비교와 임시 MLflow 기록을 검증했다. 확장 지표의 실제 GPU 측정은 사용자 실행 예정이다.
+
+- 03번은 `HF_HUB_OFFLINE=1 MPLBACKEND=Agg MLFLOW_ENABLE_TELEMETRY=false .venv/bin/python -B`로 nbformat과 10개 코드 셀을 확인했다. 실제 20문항의 입력 해시, 저장된 추론 토큰 5,193개, 최대 재생 길이 1,231개를 대조했다. 모의 블록으로 2,400행 집계, 그림 2개, 후보 선정, JSON·CSV 저장과 임시 MLflow 기록을 검증했다. 실제 Metal 실행과 표준 forward 대조는 사용자 실행 후 확인한다.
 
 - `HF_HUB_OFFLINE=1 MLFLOW_ENABLE_TELEMETRY=false .venv/bin/python -B`로 9개 코드 셀, 20문항 순서와 실제 템플릿을 확인했다. 모의 응답과 임시 MLflow에서 Low-effort 2건 후 중단·재개, 완료 문항 재사용, 3개 실행과 미완성 추론 채점을 검증했다. 실제 GPU 추론은 사용자 실행 예정이다.
 
